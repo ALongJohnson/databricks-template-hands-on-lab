@@ -284,6 +284,10 @@ def main() -> None:
     wdir = (ROOT / args.workshop).resolve()
     if not (wdir / "workshop.yaml").is_file():
         raise SystemExit(f"No workshop.yaml in {wdir}")
+    import guide_lab  # noqa: E402
+    if guide_lab.is_guide_lab(wdir / "workshop.yaml"):
+        guide_lab.render(wdir)
+        return
     render(wdir)
 
 

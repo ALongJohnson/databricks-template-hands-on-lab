@@ -1,0 +1,187 @@
+# Step 3: Install Databricks Skills
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 20 minutes
+- :material-source-branch: Choose Path A (coding agent), Path B (Genie Code), or both
+- :material-github: Source: [databricks-solutions/ai-dev-kit]({{ links.ai_dev_kit_install }})
+
+</div>
+
+After Step 2 your agent can **reach** Databricks. It does not yet **know** Databricks well: which API is current, how Auto Loader tracks files, what a Declarative Automation Bundle looks like, which mistakes to avoid. General-purpose models guess, and some of their training data is out of date. **Skills** fix that.
+
+## What a skill is
+
+A **skill** is a folder with a `SKILL.md` file, plus optional reference pages and scripts, that teaches an agent how to do one kind of task well. The agent reads the short description of every installed skill, and loads the full skill only when your request needs it, so skills cost almost nothing until they are used. Skills follow the open [Agent Skills](https://agentskills.io/) format, so the same skill works in Claude Code, Codex, Cursor, Windsurf, Genie Code and others.
+
+The Databricks skills are written and maintained by Databricks engineering and field engineers in [databricks/databricks-agent-skills]({{ links.agent_skills }}), with MLflow skills from the MLflow project. They cover, among others:
+
+| Skill | Teaches your agent to |
+|---|---|
+| `databricks-core` | Use the CLI, pick the right profile, authenticate, explore data |
+| `databricks-unity-catalog` | Create catalogs, schemas, volumes, storage credentials and external locations, and grant access |
+| `databricks-pipelines` | Build Lakeflow Spark Declarative Pipelines, including Auto Loader ingestion |
+| `databricks-dabs` | Define jobs and pipelines as code with Declarative Automation Bundles and deploy them |
+| `databricks-jobs`, `databricks-dbsql`, `databricks-apps`, `databricks-genie-agents`, `databricks-agent-bricks`, `databricks-model-serving`, ... | Everything you meet in Tracks 1 and 2 |
+
+!!! info "What is happening: the AI Dev Kit"
+    The **AI Dev Kit** is the Databricks field engineering project that sets up your AI coding environment for Databricks. Its installer finds your coding agent, then delegates to `databricks aitools install`, the CLI command that installs the official Databricks skills (as a plugin for Claude Code, Codex and Copilot, or as skill files for the others) and adds the MLflow skills. Later, `databricks aitools update` keeps them current.
+
+### How the pieces fit
+
+The AI Dev Kit gives an agent two things: **skills** (knowledge and patterns) and, optionally, **MCP tools** (actions it can call). Today we install the skills only. Your agent already has a way to act, the Databricks CLI from Step 2, and the skills teach it to use the CLI correctly. The MCP server is optional, and you do not need it for this programme.
+
+<div class="wb-figure" markdown>
+
+![AI Dev Kit architecture: skills and MCP tools on top of the AI Dev Kit core, enabling SQL, Jobs, Pipelines, Unity Catalog, Genie and AI/BI](../assets/images/03-skills/ai-dev-kit-architecture.svg)
+
+</div>
+
+<p class="wb-caption">AI Dev Kit architecture, from <a href="{{ links.ai_dev_kit }}">databricks-solutions/ai-dev-kit</a>. Today you install the <strong>Skills</strong> layer.</p>
+
+## Where to install: your coding agent, or Genie Code
+
+You can put the same skills in two places. **Pick one now. You can add the other later.**
+
+<div class="wb-figure" markdown>
+
+![Path A installs skills into your coding agent on your laptop; Path B installs them into Genie Code in your workspace. Both reach the same workspace and Unity Catalog.](../assets/images/03-skills/two-paths.svg)
+
+</div>
+
+| | Path A: your coding agent | Path B: Genie Code |
+|---|---|---|
+| Where the agent runs | Your laptop | Your Databricks workspace (browser) |
+| Where the skills live | Your project folder (`.claude/`, `.codex/`, `.windsurf/`, `.cursor/`, `.agents/` ...) or your home folder with `--global` | `/Users/<you>/.assistant/skills/` in the workspace |
+| How it acts on Databricks | Databricks CLI, profile `{{ n.profile }}` (Step 2) | Directly, with your Unity Catalog permissions |
+| How you install | AI Dev Kit installer, one command | Import one notebook and run it |
+| Code ends up in | Your git repository, deployed as a bundle | Workspace files and notebooks (you can connect a Git folder) |
+| Choose it if | You build your product in git with an agent you already use | You want nothing on your laptop, or teammates will build in the browser |
+
+!!! note "Genie Code already knows a lot"
+    Genie Code ships with built-in skills for notebooks, Unity Catalog, pipelines, dashboards and MLflow. Path B adds the deeper, more specific Databricks skills on top. Genie Code is billed pay-as-you-go with a free monthly allowance per user. Genie One and Genie Agents are free for users until 31 January 2027.
+
+---
+
+## Path A: Install into your coding agent
+
+Run this from the coding agent you started in your project folder `{{ n.project }}`.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 3A <span>Paste into your coding agent</span></p>
+
+```text
+Install the Databricks agent skills into this project with the Databricks AI Dev Kit
+installer. Instructions: {{ links.ai_dev_kit_install }}
+
+- My coding agent is: <Claude Code | Codex | Windsurf | Cursor | GitHub Copilot | Gemini CLI | other>.
+  Map it to the installer's --tools value
+  (claude, codex, windsurf, cursor, copilot, gemini, antigravity, opencode, kiro).
+- Use the Databricks profile "{{ n.profile }}" from the previous step.
+- Install at project scope, into this folder (the installer's default).
+- The installer asks questions when it runs in a terminal. Run it non-interactively so
+  it does not hang. On macOS or Linux:
+    bash <(curl -sL {{ links.ai_dev_kit_sh }}) --profile {{ n.profile }} --tools <tool>
+  On Windows, use the PowerShell installer from the same README with -Tools <tool>.
+- First add --dry-run and show me what it will install. Run it for real after I confirm.
+- If it offers to upgrade the Databricks CLI, accept.
+- If your sandbox cannot run the installer, give me the exact command to run myself.
+
+When it finishes:
+1. Run "databricks aitools version" and "databricks aitools list" and show me the result.
+2. Tell me where the skills were installed: which folder in this project, or which plugin.
+3. Tell me if I must restart you or reload my editor for the skills to load. If my editor
+   needs a settings change (Cursor and Copilot sometimes do), tell me exactly what to change.
+4. Commit the new skill and config files with the message "Add Databricks agent skills".
+```
+
+</div>
+
+??? tip "Prefer to run the installer yourself? (click to expand)"
+    Run it in a terminal **inside your project folder**, then answer the installer's questions (pick your agent, keep project scope, use profile `{{ n.profile }}`).
+
+    === "macOS / Linux"
+
+        ```bash
+        bash <(curl -sL {{ links.ai_dev_kit_sh }}) --profile {{ n.profile }}
+        ```
+
+    === "Windows (PowerShell)"
+
+        ```powershell
+        irm {{ links.ai_dev_kit_ps1 }} | iex
+        ```
+
+    Add `--global` (`-Global` on Windows) to install the skills for every project on your laptop instead of this folder only.
+
+### Restart, then test the skills
+
+Most agents read skills when they start. **Quit your agent and start it again in the same folder** (or reload the window in Windsurf or Cursor). Then check it really uses them:
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 3B <span>Paste into your coding agent, after the restart</span></p>
+
+```text
+Use your Databricks skills to answer. Do not change anything in my workspace.
+
+1. List the Databricks skills you have available, one line each.
+2. Using the "{{ n.profile }}" profile, list the catalogs I can see and the SQL warehouses
+   in my workspace.
+3. In three sentences: what is a Unity Catalog external location, and why does an
+   Auto Loader pipeline that reads my cloud storage need one?
+```
+
+</div>
+
+!!! info "What is happening"
+    In question 1 the agent reads its skill list. In question 2 it loads `databricks-core` and runs read-only CLI commands such as `databricks catalogs list --profile {{ n.profile }}`. In question 3 it loads `databricks-unity-catalog` and `databricks-pipelines`. If the answers mention **storage credentials**, **external locations** and **Unity Catalog permissions**, the skills are working. If the agent says it has no Databricks skills, it was not restarted in the project folder.
+
+---
+
+## Path B: Install into Genie Code
+
+Genie Code reads skills from your workspace home folder. The AI Dev Kit ships a notebook that downloads the official Databricks skills from GitHub and uploads them there for you.
+
+1. In your workspace, click **Workspace** in the sidebar, then open your **home folder**.
+2. Click the kebab menu (or **Create**) > **Import**, choose **URL**, and paste:
+
+    ```text
+    {{ links.genie_code_notebook }}
+    ```
+
+3. Click **Import**, and open the notebook `install_genie_code_skills`.
+4. Connect it to **Serverless** compute and click **Run all**. It takes a minute or two.
+5. Check the result: open **Genie Code** > **Customizations** > **Skills**. The Databricks skills are listed under your personal skills, and the files are in `/Users/<you>/.assistant/skills/`.
+
+!!! info "What is happening"
+    The notebook reads the skill folders from [databricks/databricks-agent-skills]({{ links.agent_skills }}) and the MLflow skills repository, then writes each one into `/Users/<you>/.assistant/skills/` with the Databricks SDK. Genie Code scans that folder when a new chat starts and loads a skill when your request matches its description. You can also mention one directly with `@`, for example `@databricks-pipelines`. These are **user skills**, visible only to you, so each teammate runs the notebook once. A workspace admin can instead upload skills as **workspace skills** (`/Workspace/.assistant/skills/`) for the whole team: see [Genie Code skills]({{ links.genie_code_skills_docs }}).
+
+To install only some skills, change `INSTALL_SKILLS = "all"` in the configuration cell to a list, for example `["databricks-unity-catalog", "databricks-pipelines", "databricks-dabs"]`.
+
+### Test the skills in Genie Code
+
+Open **Genie Code** in a **new chat** (skills load when a chat starts) and paste:
+
+<div class="wb-prompt wb-prompt--genie" markdown>
+<p class="wb-prompt__label">PROMPT 3B (GENIE CODE) <span>Paste into a new Genie Code chat</span></p>
+
+```text
+Use your Databricks skills to answer. Do not change anything in my workspace.
+
+1. Which Databricks skills from my .assistant/skills folder are available to you?
+2. List the catalogs I can see and the SQL warehouses in this workspace.
+3. In three sentences: what is a Unity Catalog external location, and why does an
+   Auto Loader pipeline that reads my cloud storage need one?
+```
+
+</div>
+
+---
+
+## Checklist
+
+- [ ] **Path A:** `databricks aitools list` shows the Databricks skills, and Prompt 3B lists your catalogs and warehouses.
+- [ ] **Path B:** Genie Code > Customizations > Skills lists the Databricks skills, and Prompt 3B works in a new chat.
+- [ ] Your agent explained external locations correctly. You are ready to connect your storage.
+
+[Next: Step 4, ingest your first data :material-arrow-right:](../04-ingest/index.md){ .md-button .md-button--primary }

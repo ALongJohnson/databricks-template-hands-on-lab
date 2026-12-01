@@ -1,0 +1,153 @@
+/* Guide labs (scripts/guide_lab.py): prompt cards, path cards, track chooser.
+   Builds on the tokens and components in extra.css. */
+
+/* Prompt card: a labelled box around a copyable prompt */
+.md-typeset .wb-prompt {
+  margin: 1.2rem 0 1.6rem;
+  padding: 0.9rem 1rem 0.2rem;
+  border: 1px solid rgba(255, 54, 33, 0.35);
+  border-left: 4px solid var(--wb-lava);
+  border-radius: 0.7rem;
+  background: #FFF8F6;
+}
+.md-typeset .wb-prompt__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem !important;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wb-lava);
+}
+.md-typeset .wb-prompt__label span {
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--wb-navy);
+  background: #fff;
+}
+.md-typeset .wb-prompt pre > code {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+.md-typeset .wb-prompt__hint {
+  margin: 0.2rem 0 0.8rem !important;
+  font-size: 0.64rem;
+  color: var(--wb-muted);
+}
+.md-typeset .wb-prompt--genie {
+  border-color: rgba(27, 49, 57, 0.3);
+  border-left-color: var(--wb-navy);
+  background: #F4F6F6;
+}
+.md-typeset .wb-prompt--genie .wb-prompt__label { color: var(--wb-navy); }
+
+/* Two-column cards: paths (Step 3), tracks (Step 5), "you / agent" splits */
+.md-typeset .wb-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 1.8rem;
+}
+.md-typeset .wb-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border: 1px solid var(--wb-line);
+  border-top: 4px solid var(--wb-navy);
+  border-radius: 0.8rem;
+  background: #fff;
+}
+.md-typeset .wb-card--lava { border-top-color: var(--wb-lava); }
+.md-typeset .wb-card > :first-child { margin-top: 0; }
+.md-typeset .wb-card__eyebrow {
+  margin: 0 0 0.2rem !important;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--wb-lava);
+}
+.md-typeset .wb-card h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--wb-navy);
+}
+.md-typeset .wb-card h3 .headerlink { display: none; }
+.md-typeset .wb-card ul { margin: 0.4rem 0 0.8rem; }
+.md-typeset .wb-card li { font-size: 0.7rem; }
+.md-typeset .wb-card > p { font-size: 0.72rem; }
+.md-typeset .wb-card__cta { margin-top: auto !important; padding-top: 0.6rem; }
+.md-typeset .wb-card .md-button {
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--wb-navy);
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--wb-navy);
+  background: transparent;
+}
+.md-typeset .wb-card .md-button:hover { color: #fff; background: var(--wb-navy); }
+.md-typeset .wb-card .md-button--primary {
+  border-color: var(--wb-lava);
+  color: #fff;
+  background: var(--wb-lava);
+}
+.md-typeset .wb-card .md-button--primary:hover {
+  border-color: var(--wb-lava-dark);
+  background: var(--wb-lava-dark);
+}
+
+/* Track chooser: larger cards */
+.md-typeset .wb-cards--tracks .wb-card { padding: 1.5rem 1.6rem 1.6rem; }
+.md-typeset .wb-cards--tracks .wb-card h3 { font-size: 1.15rem; }
+.md-typeset .wb-cards--tracks .wb-card .md-button { width: 100%; text-align: center; font-size: 0.8rem; }
+
+/* Who does what: small two-column table of "you" and "your agent" */
+.md-typeset .wb-who {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 0.8rem 0 1.4rem;
+}
+.md-typeset .wb-who > div {
+  padding: 0.8rem 1rem;
+  border-radius: 0.7rem;
+  background: var(--wb-oat);
+}
+.md-typeset .wb-who p:first-child {
+  margin: 0 0 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--wb-lava);
+}
+.md-typeset .wb-who ul { margin: 0; }
+.md-typeset .wb-who li { font-size: 0.68rem; }
+
+/* Wide diagrams */
+.md-typeset .wb-figure { margin: 1rem 0 0.4rem; }
+.md-typeset .wb-figure img { display: block; width: 100%; height: auto; border-radius: 0.8rem; }
+.md-typeset .wb-figure + p.wb-caption,
+.md-typeset .wb-caption {
+  margin: 0.3rem 0 1.6rem;
+  font-size: 0.62rem;
+  color: var(--wb-muted);
+  text-align: center;
+}
+
+@media screen and (max-width: 59.9844em) {
+  .md-typeset .wb-cards,
+  .md-typeset .wb-who { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Hero whose illustration has no floor band: one flat background */
+.md-typeset .wb-hero--plain { background: var(--wb-oat); align-items: center; }
+.md-typeset .wb-hero--plain .wb-hero__art { padding: 1.2rem 1.2rem 1.2rem 0; }

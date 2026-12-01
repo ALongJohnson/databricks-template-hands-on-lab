@@ -27,8 +27,12 @@ def main() -> None:
     ap.add_argument("--workshop", default=os.environ.get("WORKSHOP", "workshops/wanderbricks"))
     args = ap.parse_args()
     wdir = (ROOT / args.workshop).resolve()
-    forbid = [] if wdir.name == REFERENCE else REFERENCE_TERMS
-    errors, warns = validate(wdir / "workshop.yaml", forbid=forbid)
+    import guide_lab  # noqa: E402
+    if guide_lab.is_guide_lab(wdir / "workshop.yaml"):
+        errors, warns = guide_lab.validate(wdir)
+    else:
+        forbid = [] if wdir.name == REFERENCE else REFERENCE_TERMS
+        errors, warns = validate(wdir / "workshop.yaml", forbid=forbid)
     for w in warns:
         print(f"WARN  {w}")
     for e in errors:

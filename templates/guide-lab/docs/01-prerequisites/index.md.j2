@@ -1,0 +1,146 @@
+# Step 1: Prerequisites
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 10 minutes
+- :material-account-outline: Founding engineer
+- :material-check-decagram-outline: Mostly a check: you did this before kickoff
+
+</div>
+
+Before an AI agent can build anything, three things must already be true: you have a Databricks workspace, you have an AI agent to direct, and you have a place for the code it writes. This page confirms all three, so that problems later today are real build problems and not setup gaps.
+
+## 1.1 Your Databricks subscription and workspace
+
+You completed this with the onboarding kit before kickoff. Confirm each item, and tell a mentor now if one is not true.
+
+- [ ] Your Databricks subscription is active (AWS Marketplace, Google Cloud Marketplace, or an Azure subscription), and you sent the accelerator team your account ID and workspace URL.
+- [ ] Your workspace is a **serverless** workspace in Singapore (`ap-southeast-1`, `asia-southeast1` or Azure *Southeast Asia*), and it opens in your browser.
+- [ ] You are a **workspace admin** (you can open **Settings** > **Workspace admin**). Today you create a catalog and connect cloud storage, which needs admin rights or the matching Unity Catalog privileges.
+- [ ] You checked the **cross-Geo processing** setting as the kit described. Genie Code and some AI features need it enabled for Singapore workspaces.
+
+Note down your **workspace URL**, the address in your browser after you sign in, for example `https://dbc-1234abcd-5678.cloud.databricks.com` (AWS), `https://1234567890123456.7.gcp.databricks.com` (GCP) or `https://adb-1234567890123456.7.azuredatabricks.net` (Azure). Every prompt today needs it.
+
+!!! info "What is happening"
+    A **workspace** is where your team works in Databricks: notebooks, pipelines, SQL, apps and agents. **Unity Catalog** sits across it and governs every table, file, model and permission. A serverless workspace runs all compute for you, so there are no clusters to size today, and it comes with default storage for the tables you create.
+
+## 1.2 Your coding agent (or Genie Code)
+
+You need **one** of these. You can use both.
+
+<div class="wb-cards" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+<p class="wb-card__eyebrow">PATH A</p>
+
+### A coding agent on your laptop
+
+Any agent that can run terminal commands works: **Claude Code, Codex, Windsurf, Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode or Kiro**.
+
+- [ ] The agent is installed and signed in.
+- [ ] It is allowed to run shell commands (it may ask permission each time: that is fine).
+- [ ] `git` is installed.
+
+</div>
+
+<div class="wb-card" markdown>
+
+<p class="wb-card__eyebrow">PATH B</p>
+
+### Genie Code in your workspace
+
+Built into Databricks, nothing to install. Open it from the Genie Code icon at the top right of a notebook or the SQL editor.
+
+- [ ] Genie Code opens and answers a question.
+- [ ] **Partner-powered AI features** are on for your account and workspace (an account admin setting). Without them Genie Code cannot run tasks for you.
+
+</div>
+
+</div>
+
+## 1.3 Your data, in your cloud storage
+
+Step 4 loads files from **your own** bucket or container. Decide now which one, and check you can reach it.
+
+- [ ] You know the path to a folder of files for your hero use case, for example `s3://acme-raw/orders/`, `gs://acme-raw/orders/` or `abfss://raw@acmestorage.dfs.core.windows.net/orders/`.
+- [ ] The files are JSON, CSV, Parquet, Avro, ORC, XML or text, and the folder holds files of one kind (one folder per dataset).
+- [ ] You, or someone you can reach today, can grant access in that cloud account: create an IAM role (AWS), grant a role on a bucket (GCP), or assign a role on a storage account (Azure).
+
+!!! tip "No data in cloud storage yet?"
+    You can still finish today. Step 4 has a fallback that uploads sample files into a Unity Catalog **volume** and runs the same Auto Loader pipeline on it. Point the pipeline at your bucket later.
+
+!!! warning "Use data you are allowed to use"
+    Use anonymised or synthetic data if your real data contains personal or customer information that has not been cleared for this programme.
+
+## 1.4 Create your project folder
+
+Your agent's work lives in a git repository on your laptop, so every change can be reviewed and undone. Path B users can skip this.
+
+Open a terminal and run, replacing `<startup>` with your short startup name:
+
+```bash
+mkdir {{ n.project }} && cd {{ n.project }}
+git init
+```
+
+Then **start your coding agent from inside this folder** (for example, run `claude` or `codex` there, or open the folder in Windsurf or Cursor). The skills you install in Step 3 are saved in this folder, so the agent only sees them when it starts here.
+
+## 1.5 Let your agent check your laptop
+
+Your first prompt changes nothing. It asks the agent to look around and report what is missing, which also shows you how your agent asks for permission.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 1 <span>Paste into your coding agent</span></p>
+
+```text
+I am starting the Day 2 hands-on build of the Databricks Singapore AI Accelerator.
+Before we change anything, check my laptop and report back in one short table.
+Do not install or change anything in this step.
+
+Check:
+1. Operating system, CPU architecture and shell.
+2. git, Python (3.10 or later) and uv: installed or not, and the version.
+3. Databricks CLI: installed or not, and the version (we need 1.0.0 or later).
+4. The command-line tool for the cloud where my data lives, which is <AWS | GCP | Azure>:
+   aws, gcloud or az. Is it installed, and am I signed in? Use read-only identity
+   commands only (aws sts get-caller-identity, gcloud auth list, az account show).
+5. Whether the current folder is a git repository, and its path.
+
+Then list what is missing, with the exact command to fix each item for my operating
+system. Wait for my go-ahead before running any install.
+```
+
+</div>
+
+!!! info "What is happening"
+    The agent runs harmless read-only commands, such as `git --version`, and summarises them. You now know what your laptop needs before Step 2 installs or upgrades anything. A missing cloud CLI is fine: in Step 4 you can do the cloud-side permission steps in your cloud console instead.
+
+## Checklist
+
+- [ ] Workspace URL noted, and you are a workspace admin.
+- [ ] Coding agent running in `{{ n.project }}`, or Genie Code opens in your workspace.
+- [ ] Storage path for your data noted (or you will use the volume fallback).
+- [ ] Prompt 1 report reviewed.
+
+<div class="wb-cards" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+**Path A: coding agent.** Next, set up the Databricks CLI.
+
+[Step 2: Dev environment :material-arrow-right:](../02-dev-environment/index.md){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+<div class="wb-card" markdown>
+
+**Path B: Genie Code only.** You do not need the CLI. Skip ahead.
+
+[Step 3: Skills, Path B :material-arrow-right:](../03-skills/index.md#path-b-install-into-genie-code){ .md-button }
+{ .wb-card__cta }
+
+</div>
+
+</div>

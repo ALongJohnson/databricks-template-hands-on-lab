@@ -1,0 +1,169 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="wb-hero wb-hero--plain" markdown>
+
+<div class="wb-hero__text" markdown>
+
+<p class="wb-hero__eyebrow">{{ s.lab.programme }} · Day 2</p>
+
+# Hands-on Build <span>{{ s.lab.short_title }}</span>
+
+<p class="wb-hero__lead">Teach your coding agent to work on Databricks, then use it to configure your workspace and land your first data from S3, GCS or ADLS with Auto Loader. Every step gives you a prompt to paste and explains what is happening.</p>
+
+<div class="wb-hero__actions" markdown>
+
+[Start with Step 1 :material-arrow-right:](01-prerequisites/index.md){ .md-button .md-button--primary }
+[How the prompts work](#how-to-use-the-prompts){ .md-button }
+
+</div>
+
+<div class="wb-hero__facts" markdown>
+
+- :material-stairs: 4 steps, then pick a track
+- :material-robot-outline: Any agent, or Genie Code
+- :material-database-arrow-down: Your own data, from your bucket
+- :material-clock-outline: {{ s.lab.duration }}
+
+</div>
+
+</div>
+
+<div class="wb-hero__art" markdown>
+
+![A coding agent on your laptop, taught Databricks, lands your data in Unity Catalog](assets/images/00-home/day2-overview.svg)
+
+</div>
+
+</div>
+
+## What today is for
+
+On Day 1 you locked one hero use case. Today you set up the foundation you will build it on. By the end of the session you will have:
+
+- a coding agent (Claude Code, Codex, Windsurf, Cursor or similar) that can sign in to your Databricks workspace and knows how Databricks works, **or** Genie Code inside your workspace with the same knowledge;
+- a Unity Catalog catalog and schemas for your startup, connected securely to your own cloud storage;
+- your first **bronze** tables, loaded incrementally by an Auto Loader pipeline that you can re-run every time new files arrive;
+- a clear choice of Track 1 or Track 2 for the rest of the programme.
+
+You do not type much code today. You **direct** an AI agent with precise prompts, read what it plans, approve it, and check the result. That is the way of working we want you to keep for the next six weeks.
+
+## Today's journey
+
+<div class="wb-journey" markdown>
+
+{% set steps = [
+  ("01-prerequisites/index.md", "Prerequisites", "Confirm your subscription and workspace are ready, create a project folder, and let your agent check your laptop.", "You start from a known, working baseline.", ["Workspace", "Coding agent", "Git"], "10 min"),
+  ("02-dev-environment/index.md", "Set Up Your Dev Environment", "Use the official DevHub prompt to install the Databricks CLI and sign in to your workspace.", "Your agent can act in Databricks as you, with OAuth and no tokens in files.", ["Databricks CLI", "OAuth", "DevHub"], "20 min"),
+  ("03-skills/index.md", "Install Databricks Skills", "Install the Databricks agent skills from the AI Dev Kit into your coding agent, into Genie Code, or both.", "Your agent writes Databricks code the way Databricks engineers would.", ["AI Dev Kit", "Agent skills", "Genie Code"], "20 min"),
+  ("04-ingest/index.md", "Ingest Your First Data", "Create your catalog, connect S3, GCS or ADLS through Unity Catalog, and build an Auto Loader pipeline into bronze tables.", "Governed, incremental ingestion of your own data, defined as code.", ["Unity Catalog", "Auto Loader", "Lakeflow Pipelines"], "75 min"),
+  ("05-choose-track/index.md", "Choose Your Track", "Pick Track 1 or Track 2 for the rest of the programme.", "A guided build for your hero use case.", ["Track 1", "Track 2"], "5 min"),
+] %}
+{% for href, title, task, desc, tags, time in steps %}
+<div class="wb-step" markdown>
+
+<div class="wb-step__num">{{ loop.index }}</div>
+
+<div class="wb-step__main" markdown>
+
+[{{ title }}]({{ href }})
+{ .wb-step__title }
+
+{{ task }}
+{ .wb-step__task }
+
+{{ desc }}
+{ .wb-step__desc }
+
+<p class="wb-step__tags">{% for tg in tags %}<span>{{ tg }}</span>{% endfor %}</p>
+
+</div>
+
+<div class="wb-step__who" markdown>
+
+![AI engineer](assets/images/personas/ai-engineer.svg)
+<span>You and your agent<small>Founding engineer</small></span>
+
+<p class="wb-step__time">About {{ time }}</p>
+
+</div>
+
+</div>
+{% endfor %}
+
+</div>
+
+## Two ways to work: coding agent or Genie Code
+
+Every prompt on this site works in either place. Pick the one that suits your team, or use both: they talk to the same workspace and the same Unity Catalog.
+
+<div class="wb-cards" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+<p class="wb-card__eyebrow">PATH A · ON YOUR LAPTOP</p>
+
+### Your coding agent
+
+Claude Code, Codex, Windsurf, Cursor, GitHub Copilot, Gemini CLI and others. The agent edits files in your git repository and runs the Databricks CLI as you.
+
+- Best if your product code already lives in git and you already use an agent.
+- Do **all** steps: Step 2 sets up the CLI, Step 3 Path A installs the skills.
+
+</div>
+
+<div class="wb-card" markdown>
+
+<p class="wb-card__eyebrow">PATH B · IN YOUR WORKSPACE</p>
+
+### Genie Code
+
+The AI coding agent built into Databricks. It works in notebooks, the SQL editor and the Lakeflow Pipelines Editor, with your Unity Catalog permissions.
+
+- Best if you want nothing installed on your laptop, or for teammates who are not engineers.
+- **Skip Step 2.** Step 3 Path B installs the skills into Genie Code.
+
+</div>
+
+</div>
+
+## How to use the prompts
+
+Each step has one or more prompt cards like this one. The copy button is at the top right of the box.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">EXAMPLE PROMPT <span>Paste into your coding agent or Genie Code</span></p>
+
+```text
+Explain, in five bullet points, what you are about to do and what you will change.
+Wait for my go-ahead before running anything.
+```
+
+</div>
+
+A few habits make AI-assisted building on Databricks fast and safe:
+
+1. **Replace the placeholders first.** Anything in angle brackets, such as `<startup>` or `<your-bucket>`, is yours to fill in before you press Enter. Use a short, lowercase startup name with no spaces, for example `acme`. It becomes part of your catalog name `{{ n.catalog }}`.
+2. **Read the plan, then approve.** The prompts ask the agent to show a plan or a dry run before it changes anything. Read it. If something looks wrong, say so in plain words.
+3. **Answer its questions.** The prompts tell the agent to ask you when a decision is yours (which bucket, which region, read-only or read-write). That is intended.
+4. **Stay in your project folder.** Start your coding agent from the project folder you create in Step 1, so it always finds the same skills and settings.
+5. **Never paste secrets.** You sign in with OAuth in the browser. No prompt on this site needs an access key, token or password. If an agent asks for one, stop and ask a mentor.
+6. **Commit after each step.** Ask the agent to commit to git when a step passes, so you can always go back.
+
+!!! tip "Stuck for more than 10 minutes?"
+    Paste the error and the prompt you used into `#project-sg-accelerator`, or wave at your SA mentor. Most blockers today are permissions in your cloud account, which a mentor can unblock quickly.
+
+## Ready to start?
+
+<div class="wb-ready" markdown>
+
+- [ ] Your Databricks subscription is active and your workspace opens in the browser.
+- [ ] You have a coding agent installed, or you will use Genie Code.
+- [ ] You know which bucket or storage container holds the data for your hero use case.
+
+[Go to Step 1 :material-arrow-right:](01-prerequisites/index.md){ .md-button .md-button--primary }
+
+</div>

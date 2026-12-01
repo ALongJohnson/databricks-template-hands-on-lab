@@ -1,0 +1,371 @@
+# Step 4: Ingest Your First Data
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 75 minutes
+- :material-cloud-outline: AWS S3, Google Cloud Storage or Azure Data Lake Storage
+- :material-robot-outline: Coding agent or Genie Code
+
+</div>
+
+Now your agent works for you. In this step it configures your workspace for your startup, connects it **securely** to the bucket or container where your data lives, and builds an **Auto Loader** pipeline that loads those files into **bronze** tables in Unity Catalog. Every later step of the programme, whichever track you choose, starts from these tables.
+
+## What you will build
+
+<div class="wb-arch">
+  <div class="wb-arch__col wb-arch__col--center">
+    <p class="wb-arch__label">Your cloud account</p>
+    <div class="wb-arch__node wb-arch__node--accent"><strong>Your files</strong><span>s3:// · gs:// · abfss://</span><em>4.2</em></div>
+    <div class="wb-arch__node"><strong>Cloud identity</strong><span>IAM role · service account · access connector</span><em>4.2</em></div>
+  </div>
+  <div class="wb-arch__flow" aria-hidden="true"></div>
+  <div class="wb-arch__col wb-arch__col--uc">
+    <p class="wb-arch__label">Unity Catalog</p>
+    <div class="wb-arch__node"><strong>Storage credential</strong><span>{{ n.credential | e }}</span><em>4.2</em></div>
+    <div class="wb-arch__node"><strong>External location</strong><span>{{ n.location | e }}: who may read which path</span><em>4.2</em></div>
+  </div>
+  <div class="wb-arch__flow" aria-hidden="true"></div>
+  <div class="wb-arch__col wb-arch__col--center">
+    <p class="wb-arch__label">Lakeflow</p>
+    <div class="wb-arch__node wb-arch__node--accent"><strong>Auto Loader pipeline</strong><span>{{ n.pipeline | e }}, serverless, defined as code</span><em>4.3</em></div>
+  </div>
+  <div class="wb-arch__flow" aria-hidden="true"></div>
+  <div class="wb-arch__col wb-arch__col--uc">
+    <p class="wb-arch__label">Unity Catalog</p>
+    <div class="wb-arch__node"><strong>{{ n.catalog | e }}</strong><span>schemas {{ n.schemas | join(", ") | e }}</span><em>4.1</em></div>
+    <div class="wb-arch__node wb-arch__node--accent"><strong>Bronze tables</strong><span>{{ n.schema | e }}.&lt;dataset&gt;_raw</span><em>4.3</em></div>
+  </div>
+</div>
+
+### The ideas behind it
+
+!!! info "What is happening"
+    - **Medallion layers.** Data is refined in layers. **Bronze** keeps the data exactly as it arrived, plus a few columns that say where and when it came from. **Silver** cleans and joins it. **Gold** shapes it for dashboards, metrics and agents. Today you build bronze only, because the tracks build silver and gold with you.
+    - **Storage credential and external location.** Databricks never stores your cloud keys in code. A **storage credential** wraps a cloud identity (an AWS IAM role, a Google service account or an Azure managed identity). An **external location** pairs that credential with one path, and Unity Catalog decides who may read it. Every read is governed and audited.
+    - **Auto Loader** reads files from cloud storage **incrementally**: it remembers which files it has already loaded (in a checkpoint), so each run loads only the new ones, exactly once. It infers the schema, evolves it when new columns appear, and puts values that do not fit in a `_rescued_data` column instead of failing or dropping them.
+    - **Lakeflow Spark Declarative Pipelines.** You *declare* the table you want (`CREATE OR REFRESH STREAMING TABLE ... FROM STREAM read_files(...)`) and the pipeline handles the checkpoints, retries, schema and compute. On serverless, you pay only while it runs.
+    - **Declarative Automation Bundle.** Path A agents write the pipeline as files in your git repository (a `databricks.yml` plus SQL) and deploy it with `databricks bundle deploy`. Your pipeline is versioned, reviewable and repeatable, like the rest of your product.
+
+---
+
+## 4.1 Configure your workspace
+
+First the agent creates the Unity Catalog objects for your startup and writes a short **project context file** that every future agent session reads. That file is the cheapest way to get consistently good AI-written code for the next six weeks.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 4A <span>Coding agent or Genie Code</span></p>
+
+```text
+Configure my Databricks workspace for my startup. Use the Databricks skills, and the CLI
+profile "{{ n.profile }}" if you run on my laptop. My startup short name is <startup>.
+
+1. Show me who I am in the workspace, which metastore it uses, and the catalogs I can see.
+2. Create the catalog {{ n.catalog }} if it does not exist, with the comment
+   "Databricks Singapore AI Accelerator: <startup>". This is a serverless workspace with
+   default storage, so do not set a managed location. If creation fails because a
+   storage location is required, stop and show me the error.
+3. In that catalog, create the schemas {{ n.schemas | join(", ") }}, each with a one-line comment that
+   explains the medallion layer it holds.
+4. Find a SQL warehouse I can use (prefer the serverless starter warehouse) and tell me
+   its name and ID.
+5. Write AGENTS.md in this project folder (if you are Claude Code, also write CLAUDE.md
+   that says: "Read AGENTS.md"). Keep it short. It must contain:
+   - Workspace URL, CLI profile "{{ n.profile }}", catalog {{ n.catalog }},
+     schemas {{ n.schemas | join(", ") }}, and the SQL warehouse ID.
+   - Rules: always pass --profile {{ n.profile }}; never write tokens or keys into files;
+     use serverless compute; define pipelines and jobs in a Declarative Automation Bundle
+     in this repo; show a plan and wait for my approval before creating, changing or
+     deleting anything in the workspace or my cloud account.
+6. Show me the result of SHOW SCHEMAS IN {{ n.catalog }}, then commit with the message
+   "Configure workspace: catalog, schemas, AGENTS.md".
+```
+
+</div>
+
+<p class="wb-prompt__hint">On Genie Code, skip item 5 and the commit. Instead, save the same rules as your Genie Code instructions: Genie Code > Customizations > Instructions.</p>
+
+!!! info "What is happening"
+    The agent runs SQL such as `CREATE CATALOG IF NOT EXISTS {{ n.catalog }}` and `CREATE SCHEMA IF NOT EXISTS {{ n.catalog }}.{{ n.schema }}` on a SQL warehouse. You own what you create, so you can grant teammates access later with one `GRANT` statement. **AGENTS.md** is a plain-text briefing for coding agents: most agents read it automatically at the start of every session, so you never have to repeat your catalog name or your rules again.
+
+---
+
+## 4.2 Connect your cloud storage
+
+Choose the tab for the cloud where your files live. Each prompt makes the agent walk you through the official Databricks setup for that cloud, run the parts it can (with your cloud CLI, if you are signed in), and tell you exactly which console steps are yours.
+
+We recommend **read-only** access for your source data: bronze ingestion only needs to read it. That is also the least-privilege answer enterprise buyers expect in your governance pack.
+
+=== "AWS S3"
+
+    **Fastest path: automated setup (recommended).** Databricks creates the IAM role, the trust policy, the storage credential and the external location for you, through a short-lived AWS delegation that you approve.
+
+    1. In your workspace, click **Catalog** > **Connect** > **External locations** > **Create external location**.
+    2. Select **Set up Automatically**, then **Next**.
+    3. Name it `{{ n.location }}`. Enter your bucket URL, for example `s3://acme-raw`. Tick **Limit to read-only use**.
+    4. Click **Log into AWS and create external location**, review the resources, and approve the request in AWS (or send it to your AWS admin to approve).
+
+    Docs: [Create an external location with automated setup]({{ links.s3_automated }}). Then run the prompt below to verify it. If you would rather have the agent do a manual setup with the AWS CLI, the same prompt handles that too.
+
+    <div class="wb-prompt" markdown>
+    <p class="wb-prompt__label">PROMPT 4B (AWS) <span>Coding agent or Genie Code</span></p>
+
+    ```text
+    Connect my Databricks workspace to my S3 data through Unity Catalog, read-only.
+    Use the databricks-unity-catalog skill. Profile "{{ n.profile }}" if you run on my laptop.
+
+    - Bucket and folder with my data: s3://<your-bucket>/<folder>/
+    - External location name: {{ n.location }}    Storage credential name: {{ n.credential }}
+
+    First check if an external location already covers that path
+    (databricks external-locations list). If it does, I used the automated setup:
+    skip to "Verify".
+
+    If not, ask me which option I want:
+    (a) I do the automated setup in Catalog Explorer myself (give me the clicks), or
+    (b) you do the manual setup with the AWS CLI, following
+        {{ links.s3_manual }}
+        Create an IAM role with read-only access to the bucket, create the storage
+        credential with that role, then update the role trust policy with the external ID
+        that Databricks returns, then create the external location (read-only).
+        Show me every AWS change before you make it.
+
+    Verify:
+    1. Validate the credential against the path and show me the result.
+    2. List up to 10 files under the path, using LIST or read_files on a SQL warehouse.
+    3. Tell me the file format you see, and how many datasets (sub-folders) there are.
+    ```
+
+    </div>
+
+=== "Google Cloud Storage"
+
+    On Google Cloud, Databricks **generates a Google service account** for your storage credential. You then give that service account access to your bucket.
+
+    1. The agent creates the storage credential, and Databricks returns a service account email.
+    2. That service account gets the roles **Storage Legacy Bucket Reader** and **Storage Object Viewer** on your bucket (read-only). The agent does this with `gcloud` if you are signed in with rights on the bucket. Otherwise you add them in the Google Cloud console: **Cloud Storage** > your bucket > **Permissions** > **Grant access**.
+    3. The agent creates the external location and validates it.
+
+    Docs: [Connect to Google Cloud Storage]({{ links.gcs }}).
+
+    <div class="wb-prompt" markdown>
+    <p class="wb-prompt__label">PROMPT 4B (GCP) <span>Coding agent or Genie Code</span></p>
+
+    ```text
+    Connect my Databricks workspace to my Google Cloud Storage data through Unity
+    Catalog, read-only. Use the databricks-unity-catalog skill, and follow
+    {{ links.gcs }}
+    Profile "{{ n.profile }}" if you run on my laptop.
+
+    - Bucket and folder with my data: gs://<your-bucket>/<folder>/
+    - Storage credential name: {{ n.credential }}    External location name: {{ n.location }}
+
+    1. Check whether an external location already covers that path. If yes, skip to 4.
+    2. Create the storage credential with a Databricks-generated GCP service account.
+       Show me the service account email that Databricks returns.
+    3. Grant that service account read-only access on the bucket: roles
+       Storage Legacy Bucket Reader and Storage Object Viewer. If gcloud is installed
+       and I am signed in with rights on the bucket, show me the gcloud commands and run
+       them after I approve. Otherwise give me the exact Google Cloud console clicks,
+       and wait until I say done.
+    4. Create the external location on gs://<your-bucket>/ with that credential, read-only.
+       IAM changes can take a minute to apply: if validation fails, wait and retry.
+    5. Verify: validate the credential against the path, list up to 10 files under it
+       (LIST or read_files on a SQL warehouse), and tell me the file format you see and
+       how many datasets (sub-folders) there are.
+    ```
+
+    </div>
+
+=== "Azure Data Lake Storage"
+
+    On Azure, the cloud identity is an **Access Connector for Azure Databricks**, a managed identity that you give a role on your storage account. Your storage account must be **ADLS Gen2** (hierarchical namespace enabled).
+
+    1. The agent creates (or reuses) an Access Connector in your resource group, in **Southeast Asia**.
+    2. The connector gets the role **Storage Blob Data Reader** on your storage account (read-only). The agent does this with `az` if you are signed in with rights to assign roles. Otherwise you add it in the Azure portal: storage account > **Access control (IAM)** > **Add role assignment**.
+    3. The agent creates the storage credential from the connector, then the external location, and validates it.
+
+    Docs: [Use Azure managed identities in Unity Catalog]({{ links.adls }}).
+
+    <div class="wb-prompt" markdown>
+    <p class="wb-prompt__label">PROMPT 4B (AZURE) <span>Coding agent or Genie Code</span></p>
+
+    ```text
+    Connect my Azure Databricks workspace to my ADLS Gen2 data through Unity Catalog,
+    read-only. Use the databricks-unity-catalog skill, and follow
+    {{ links.adls }}
+    Profile "{{ n.profile }}" if you run on my laptop.
+
+    - Data path: abfss://<container>@<storage-account>.dfs.core.windows.net/<folder>/
+    - Resource group for the access connector: <resource-group>   Region: southeastasia
+    - Storage credential name: {{ n.credential }}    External location name: {{ n.location }}
+
+    1. Check whether an external location already covers that path. If yes, skip to 5.
+    2. Create an Access Connector for Azure Databricks with a system-assigned managed
+       identity, or reuse one I already have (ask me).
+    3. Assign it "Storage Blob Data Reader" on the storage account. If az is installed and
+       I am signed in with rights to assign roles, show me the az commands and run them
+       after I approve. Otherwise give me the exact Azure portal clicks and wait.
+    4. Create the storage credential from the access connector resource ID, then the
+       external location on abfss://<container>@<storage-account>.dfs.core.windows.net/,
+       read-only. Role assignments can take a few minutes: if validation fails, wait
+       and retry.
+    5. Verify: validate the credential against the path, list up to 10 files under it
+       (LIST or read_files on a SQL warehouse), and tell me the file format you see and
+       how many datasets (sub-folders) there are.
+    ```
+
+    </div>
+
+=== "No bucket yet: use a volume"
+
+    No data in cloud storage yet, or the cloud permissions are blocked today? Land files in a Unity Catalog **volume** instead. Auto Loader treats a volume path exactly like a bucket, so Step 4.3 is unchanged and you switch the path to your bucket later.
+
+    <div class="wb-prompt" markdown>
+    <p class="wb-prompt__label">PROMPT 4B (VOLUME) <span>Coding agent or Genie Code</span></p>
+
+    ```text
+    I do not have my data in cloud storage yet. Create a managed volume
+    {{ n.catalog }}.{{ n.schema }}.{{ n.volume }} with the comment "Landing zone for raw files".
+
+    Then put files in it, under one sub-folder per dataset:
+    - If I give you local files at <path on my laptop>, upload them with the Databricks CLI
+      (databricks fs cp, using the dbfs:/Volumes/... form of the path).
+    - Otherwise, generate a small realistic sample for my use case: <one sentence about
+      your product and its data>. Two datasets, JSON lines, about 1,000 records each,
+      split into 3 files per dataset, with a few messy records (a missing field, a wrong
+      type) so that we can see how bronze handles them.
+
+    Finally list the files with their sizes, and tell me the volume path
+    /Volumes/{{ n.catalog }}/{{ n.schema }}/{{ n.volume }}/ to use in the next step.
+    ```
+
+    </div>
+
+!!! warning "Common problems"
+    - **`PERMISSION_DENIED` creating a credential or location:** you need to be a workspace admin, or have `CREATE STORAGE CREDENTIAL` and `CREATE EXTERNAL LOCATION` on the metastore. Ask your account admin, or a mentor.
+    - **Validation fails right after the cloud change:** IAM and role assignments take a minute or more to apply. Wait, then ask the agent to validate again.
+    - **`Overlapping external location`:** a location already covers that path. Reuse it.
+    - **AWS bucket with dots in its name, or ACLs enabled:** automated setup does not support these. Use the manual option (b).
+
+---
+
+## 4.3 Build the Auto Loader pipeline
+
+Now the agent builds the pipeline that turns your files into bronze tables. Path A agents write it as code in your repository and deploy it as a bundle. Genie Code builds it in the Lakeflow Pipelines Editor.
+
+=== "Coding agent (Path A)"
+
+    <div class="wb-prompt" markdown>
+    <p class="wb-prompt__label">PROMPT 4C <span>Paste into your coding agent</span></p>
+
+    ```text
+    Build my bronze ingestion with Auto Loader, as a Declarative Automation Bundle in this
+    repo. Use the databricks-pipelines and databricks-dabs skills, profile "{{ n.profile }}",
+    and the rules in AGENTS.md.
+
+    Source path (from the previous step): <s3://... | gs://... | abfss://... | /Volumes/...>
+    Datasets: <one per sub-folder, e.g. orders/, customers/> or "find them for me".
+
+    1. Before writing code, preview a few rows of each dataset with read_files on the SQL
+       warehouse, and show me the inferred columns and types. Ask me if the format or
+       header options look wrong.
+    2. Create the bundle in this folder: databricks.yml with a "dev" target (the default,
+       development mode) for my workspace, and one Lakeflow Spark Declarative Pipeline
+       resource named {{ n.pipeline }}:
+       - serverless, triggered (not continuous), catalog {{ n.catalog }}, schema {{ n.schema }}
+       - SQL source files, one per dataset, under src/bronze/
+    3. For each dataset create a streaming table {{ n.schema }}.<dataset>_raw:
+       - FROM STREAM read_files('<path>/<dataset>/', format => '<format>', ...) so Auto
+         Loader loads files incrementally
+       - keep every source column as it arrives, plus _source_file (from _metadata.file_path),
+         _file_modified_at (from _metadata.file_modification_time) and
+         _ingested_at (current_timestamp())
+       - keep the _rescued_data column, and add one expectation that only WARNS (never drops)
+         when _rescued_data is not null
+       - add a table comment and the table property quality = 'bronze'
+    4. Run "databricks bundle validate", show me the result and a summary of what will be
+       deployed. Wait for my approval, then "databricks bundle deploy" and
+       "databricks bundle run {{ n.pipeline }}".
+    5. Watch the run until it finishes. If it fails, read the pipeline event log, fix the
+       cause, and run again. Then show me the row count per table and the link to the
+       pipeline in the workspace.
+    6. Commit with the message "Add bronze Auto Loader pipeline".
+    ```
+
+    </div>
+
+    !!! info "What is happening"
+        The agent writes a `databricks.yml` that describes the pipeline, and one SQL file per dataset. `databricks bundle deploy` uploads them and creates the pipeline in your workspace. Because the `dev` target uses **development mode**, the pipeline name gets a `[dev <your name>]` prefix, so teammates can each deploy their own copy without clashing. `databricks bundle run` starts an update: serverless compute starts (the first run takes a few minutes), Auto Loader lists the files, infers the schema, loads every file once, and records what it loaded in the pipeline's checkpoint.
+
+=== "Genie Code (Path B)"
+
+    1. In the sidebar, click **New** > **ETL pipeline**. Name it `{{ n.pipeline }}`, set the default catalog `{{ n.catalog }}` and schema `{{ n.schema }}`, keep **Serverless**, and choose **SQL** as the language.
+    2. In the Lakeflow Pipelines Editor, open **Genie Code** and paste:
+
+    <div class="wb-prompt wb-prompt--genie" markdown>
+    <p class="wb-prompt__label">PROMPT 4C (GENIE CODE) <span>Paste into Genie Code, inside the pipeline editor</span></p>
+
+    ```text
+    Build bronze ingestion with Auto Loader in this pipeline. Default catalog
+    {{ n.catalog }}, schema {{ n.schema }}, serverless, triggered.
+
+    Source path: <s3://... | gs://... | abfss://... | /Volumes/...>
+    Datasets: <one per sub-folder, e.g. orders/, customers/> or "find them for me".
+
+    1. Preview a few rows of each dataset with read_files, and show me the inferred columns
+       and types. Ask me if the format or header options look wrong.
+    2. For each dataset, create one SQL file with a streaming table <dataset>_raw:
+       - FROM STREAM read_files('<path>/<dataset>/', format => '<format>', ...)
+       - keep every source column, plus _source_file (from _metadata.file_path),
+         _file_modified_at (from _metadata.file_modification_time) and
+         _ingested_at (current_timestamp())
+       - keep _rescued_data, and add one expectation that only WARNS when it is not null
+       - add a table comment and the table property quality = 'bronze'
+    3. Run the pipeline. If it fails, read the error, fix it and run again.
+    4. Show me the row count per table.
+    ```
+
+    </div>
+
+    !!! info "What is happening"
+        Genie Code writes the SQL files into the pipeline's folder in your workspace and runs the pipeline for you. It works with your Unity Catalog permissions only. To version this code in git later, connect the pipeline folder to a **Git folder**.
+
+## 4.4 Prove it is incremental
+
+Auto Loader's value is that it loads **only new files**. See it happen: add one new file, run again, and check.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 4D <span>Coding agent or Genie Code</span></p>
+
+```text
+Show me that my bronze pipeline {{ n.pipeline }} is incremental.
+
+1. For each bronze table in {{ n.catalog }}.{{ n.schema }}: the row count, the number of
+   distinct _source_file values, and the number of rows where _rescued_data is not null.
+2. Add one new file to the source folder of one dataset: copy an existing file under a
+   new name, or create a small one with 10 new records in the same format. Use the cloud
+   CLI or the Databricks CLI if you can; otherwise tell me exactly what to upload, and wait.
+3. Run the pipeline again, and show me the same numbers. Only the new file's rows should
+   have been added. Point me to where the pipeline run shows how many rows each table
+   received in this run.
+4. Explain in three sentences how Auto Loader knew which files it had already loaded.
+5. (Coding agent) Add a "Data" section to AGENTS.md listing the source path, the pipeline
+   and the bronze tables, and commit with the message "Bronze ingestion verified".
+```
+
+</div>
+
+!!! info "What is happening"
+    The second run reads the checkpoint, sees that all old files are already loaded, and ingests only the new one. That is why you can schedule this pipeline every hour, or trigger it whenever files arrive, without ever loading duplicates. In Catalog Explorer, open one of your bronze tables: the **Lineage** tab shows the pipeline that writes it, and **Permissions** shows who can read it. That is Unity Catalog governance working from your very first table.
+
+!!! tip "Keep costs low"
+    The pipeline is **triggered**, so it runs only when you start it and serverless compute stops when it finishes. Do not switch it to continuous mode unless your use case needs second-level freshness. Your spend is tracked against the budget you set up with the onboarding kit.
+
+## What you have now
+
+- [ ] Catalog `{{ n.catalog }}` with schemas `{{ n.schemas | join("`, `") }}`.
+- [ ] A read-only storage credential and external location for your bucket (or a landing volume).
+- [ ] Pipeline `{{ n.pipeline }}` with one bronze table per dataset, and proof that it only loads new files.
+- [ ] Path A: all of it as code in your git repository, plus an `AGENTS.md` that briefs every future agent session.
+
+[Next: Step 5, choose your track :material-arrow-right:](../05-choose-track/index.md){ .md-button .md-button--primary }

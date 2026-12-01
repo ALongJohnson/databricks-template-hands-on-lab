@@ -1,0 +1,64 @@
+# Day 2 hands-on build: get your coding agent working on Databricks and land your first data.
+# Rendered by scripts/guide_lab.py from templates/guide-lab/. Edit this file or the templates,
+# never docs/eng (generated).
+kind: guide_lab
+
+lab:
+  title: "Day 2 Hands-on Build: AI-Assisted Setup"
+  short_title: "AI-assisted setup and first data"
+  programme: "Databricks Singapore AI Accelerator"
+  site_url: "https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/"
+  repo_url: "https://github.com/ALongJohnson/databricks-template-hands-on-lab"
+  duration: "About 2.5 hours"
+
+# Placeholder names used in every prompt. Attendees replace <startup> with their own short name.
+naming:
+  profile: accelerator
+  catalog: accelerator_<startup>
+  schema: bronze
+  schemas: [bronze, silver, gold]
+  pipeline: <startup>_bronze_ingest
+  project: <startup>-on-databricks
+  credential: <startup>_landing_cred
+  location: <startup>_landing
+  volume: landing
+
+tracks:
+  one:
+    label: "Track 1"
+    title: "Create a Genie Agent and serve it as an MCP"
+    url: "https://alongjohnson.github.io/databricks-template-hands-on-lab/genie_agent/eng/"
+  two:
+    label: "Track 2"
+    title: "Move your agentic system onto Databricks and govern it"
+    url: "https://alongjohnson.github.io/databricks-template-hands-on-lab/agent_bricks/eng/"
+
+links:
+  devhub_recipe: "https://developers.databricks.com/templates/set-up-your-local-dev-environment"
+  devhub_recipe_md: "https://developers.databricks.com/templates/set-up-your-local-dev-environment.md"
+  devhub_index: "https://developers.databricks.com/llms.txt"
+  ai_dev_kit: "https://github.com/databricks-solutions/ai-dev-kit"
+  ai_dev_kit_install: "https://github.com/databricks-solutions/ai-dev-kit#install-in-existing-project"
+  ai_dev_kit_sh: "https://raw.githubusercontent.com/databricks-solutions/ai-dev-kit/main/install.sh"
+  ai_dev_kit_ps1: "https://raw.githubusercontent.com/databricks-solutions/ai-dev-kit/main/install.ps1"
+  genie_code_notebook: "https://raw.githubusercontent.com/databricks-solutions/ai-dev-kit/main/install_genie_code_skills.py"
+  agent_skills: "https://github.com/databricks/databricks-agent-skills"
+  genie_code_docs: "https://docs.databricks.com/aws/en/genie-code/"
+  genie_code_skills_docs: "https://docs.databricks.com/aws/en/genie-code/skills"
+  cli_install: "https://docs.databricks.com/aws/en/dev-tools/cli/install"
+  auto_loader: "https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/"
+  pipelines: "https://docs.databricks.com/aws/en/ldp/"
+  bundles: "https://docs.databricks.com/aws/en/dev-tools/bundles/"
+  s3_automated: "https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/s3/automatedsetups3"
+  s3_manual: "https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/s3/s3-external-location-manual"
+  gcs: "https://docs.databricks.com/gcp/en/connect/unity-catalog/cloud-storage/external-locations-gcs"
+  adls: "https://learn.microsoft.com/en-us/azure/databricks/connect/unity-catalog/cloud-storage/azure-managed-identities"
+  starter_journey: "https://databricks-solutions.github.io/starter-journey/docs/01-introduction/"
+
+nav:
+  - Home: index.md
+  - "1) Prerequisites": 01-prerequisites/index.md
+  - "2) Set Up Your Dev Environment": 02-dev-environment/index.md
+  - "3) Install Databricks Skills": 03-skills/index.md
+  - "4) Ingest Your First Data": 04-ingest/index.md
+  - "5) Choose Your Track": 05-choose-track/index.md

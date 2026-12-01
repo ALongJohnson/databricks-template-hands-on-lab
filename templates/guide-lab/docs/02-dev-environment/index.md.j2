@@ -1,0 +1,139 @@
+# Step 2: Set Up Your Dev Environment
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 20 minutes
+- :material-robot-outline: Path A (coding agent). Genie Code users skip to [Step 3](../03-skills/index.md#path-b-install-into-genie-code)
+- :material-file-document-outline: Source: [DevHub, Set Up Your Local Dev Environment]({{ links.devhub_recipe }})
+
+</div>
+
+Your coding agent runs on your laptop. Databricks runs in the cloud. In this step you give the agent a secure, signed-in way to act in your workspace **as you**: the **Databricks CLI** with an **OAuth profile**. Every later step, from creating a catalog to deploying a pipeline, goes through it.
+
+## What you will have at the end
+
+- The Databricks CLI, version 1.0.0 or later, installed and on your `PATH`.
+- A CLI **profile** named `{{ n.profile }}` that points at your workspace and shows `Valid: YES`.
+- A passing smoke test: `databricks current-user me --profile {{ n.profile }}` prints your user.
+
+!!! info "What is happening"
+    The **Databricks CLI** is a command-line tool that can do almost anything you can do in the workspace UI: create catalogs, upload files, deploy pipelines and jobs, run SQL. Coding agents are very good at driving command-line tools, so the CLI becomes the agent's hands.
+
+    A **profile** is a named entry in `~/.databrickscfg` on your laptop that says *which* workspace to talk to and *how* to sign in. With **OAuth (U2M)** sign-in, the CLI opens your browser, you sign in once, and it keeps a short-lived token in a local cache that renews itself. No access token is ever pasted into a prompt or saved in your project folder, and the agent can do only what **you** are allowed to do, because it acts as you.
+
+## 2.1 Copy the DevHub prompt
+
+[DevHub](https://developers.databricks.com) is Databricks' developer hub. Its recipes come with a ready-made **agent prompt** that tells a coding agent exactly what a working setup looks like and how to check it.
+
+1. Open the recipe: [Set Up Your Local Dev Environment]({{ links.devhub_recipe }}).
+2. Click **Copy prompt** (or **Copy agent prompt**).
+3. Paste it into your coding agent, but **do not press Enter yet**.
+
+## 2.2 Add your accelerator answers
+
+The DevHub prompt is general, so it asks a few questions. Answer them up front: paste the block below **under** the DevHub prompt, in the same message, fill in your workspace URL, then press Enter.
+
+<div class="wb-prompt" markdown>
+<p class="wb-prompt__label">PROMPT 2 <span>Paste under the DevHub prompt, in the same message</span></p>
+
+```text
+Answers and rules for this setup (Databricks Singapore AI Accelerator, Day 2):
+
+- Intent: this is a new project. The current folder is my accelerator project folder.
+- My Databricks workspace URL is: <paste your workspace URL>
+- Create a Databricks CLI profile named "{{ n.profile }}" for that workspace and sign in with
+  OAuth using "databricks auth login --host <workspace URL> --profile {{ n.profile }}".
+  If a valid "{{ n.profile }}" profile for this host already exists, reuse it.
+  Never ask me for a personal access token and never write a token into any file.
+- If the CLI is missing or older than 1.0.0, install or upgrade it to the latest stable
+  release using the official method for my operating system. Show me the command first.
+- When the browser opens for sign-in, tell me, and wait while I sign in.
+- Databricks agent skills: the recipe asks you to check them with
+  "databricks aitools version". If they are missing, just tell me and carry on.
+  I install them in the next step with the AI Dev Kit installer, so do not install
+  skills in this step.
+- Do not create any Databricks resources (catalogs, schemas, pipelines, apps) in this step.
+
+You are done when all three checks pass. Show me the output of each:
+1. databricks --version            (1.0.0 or later)
+2. databricks auth profiles        ("{{ n.profile }}" shows Valid: YES)
+3. databricks current-user me --profile {{ n.profile }}   (returns my user)
+
+Then, in this folder:
+- create README.md with a short "Databricks setup" section: the profile name and the
+  workspace URL (nothing secret);
+- create .gitignore that excludes .env, .databricks/, .venv/ and any credential files;
+- commit both with the message "Set up Databricks CLI profile".
+```
+
+</div>
+
+!!! tip "Agent has no Copy-prompt access, or the paste is too long?"
+    Use this shorter version instead. It asks the agent to fetch the same DevHub recipe itself:
+
+    ```text
+    Fetch the DevHub recipe prompt at {{ links.devhub_recipe_md }}
+    and follow it from start to finish.
+    ```
+
+    Then paste **Prompt 2** in the same message, as above.
+
+## 2.3 What your agent does, and what you do
+
+<div class="wb-who" markdown>
+
+<div markdown>
+
+YOUR AGENT
+
+- Checks whether the CLI is installed, and which version.
+- Installs or upgrades it (Homebrew on macOS, `winget` on Windows, or the install script on Linux).
+- Runs `databricks auth login` for the `{{ n.profile }}` profile.
+- Runs the three checks and shows you the output.
+- Writes `README.md` and `.gitignore`, and commits.
+
+</div>
+
+<div markdown>
+
+YOU
+
+- Approve each command when the agent asks.
+- **Sign in in the browser window** that opens, with the account you use for the workspace.
+- Close the browser tab when it says you can, and tell the agent you are done.
+- Read the three outputs. Your email should appear in the last one.
+
+</div>
+
+</div>
+
+## Check it worked
+
+The end of your agent's reply should look roughly like this:
+
+```text
+$ databricks --version
+Databricks CLI v1.21.0
+
+$ databricks auth profiles
+Name          Host                                          Valid
+{{ "%-13s" | format(n.profile) }} https://dbc-1234abcd-5678.cloud.databricks.com  YES
+
+$ databricks current-user me --profile {{ n.profile }}
+{ "userName": "you@yourstartup.com", ... }
+```
+
+!!! warning "Common problems"
+    - **`Valid: NO` or an auth error:** ask the agent to run `databricks auth login --host <workspace URL> --profile {{ n.profile }}` again, and sign in with the same email you use for the workspace.
+    - **The agent hangs on sign-in:** some agents cannot wait for a browser. Run the `databricks auth login` command yourself in a normal terminal, then tell the agent to continue.
+    - **Corporate laptop blocks installs:** ask the agent for the manual install steps from the [CLI install guide]({{ links.cli_install }}).
+    - **Old CLI found (version 0.2xx):** upgrade it. Skills and the AI Dev Kit need CLI 1.0.0 or later.
+
+## Checklist
+
+- [ ] `databricks --version` shows 1.0.0 or later.
+- [ ] `databricks auth profiles` shows `{{ n.profile }}` with `Valid: YES`.
+- [ ] `databricks current-user me --profile {{ n.profile }}` prints your user.
+- [ ] `README.md` and `.gitignore` are committed.
+
+[Next: Step 3, install Databricks skills :material-arrow-right:](../03-skills/index.md){ .md-button .md-button--primary }

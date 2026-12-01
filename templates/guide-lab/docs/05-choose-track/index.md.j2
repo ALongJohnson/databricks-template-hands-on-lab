@@ -1,0 +1,111 @@
+---
+hide:
+  - toc
+---
+
+# Step 5: Choose Your Track
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 5 minutes
+- :material-account-group-outline: Decide with your SA mentor
+- :material-flag-checkered: Day 2 complete
+
+</div>
+
+Well done. Your workspace is configured, your agent knows Databricks, and your first data lands in governed bronze tables. From here the programme splits into two tracks. Pick the one that matches the hero use case you locked on Day 1. If you are unsure, your SA mentor decides with you.
+
+<div class="wb-cards wb-cards--tracks" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+<p class="wb-card__eyebrow">{{ t.one.label | upper }}</p>
+
+### {{ t.one.title }}
+
+**Choose this if** you are building a **new** AI capability on your data: an agent that answers questions about your data in natural language, that your product, your customers or other agents can call.
+
+You will:
+
+- build a Lakeflow pipeline from bronze to silver and gold;
+- define governed business metrics with Unity Catalog Metric Views;
+- create a Genie Agent, then benchmark and improve its answers;
+- serve it as an MCP server to coding agents and your own agent code, governed by Unity Gateway;
+- repeat it on **your own data**, starting from the bronze tables you built today.
+
+[Go to {{ t.one.label }} :material-arrow-right:]({{ t.one.url }}){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+<div class="wb-card" markdown>
+
+<p class="wb-card__eyebrow">{{ t.two.label | upper }}</p>
+
+### {{ t.two.title }}
+
+**Choose this if** you **already have** an AI agent or LLM feature running outside Databricks, and enterprise buyers ask you to prove it is governed: who it calls, what it sees, how good it is.
+
+You will:
+
+- route model calls through Unity Gateway with limits and usage logs;
+- trace every call into Unity Catalog with MLflow 3;
+- move the agent onto Agent Runtime, with governed tools and human approval for risky actions;
+- evaluate it with judges and gate releases on the result;
+- monitor production quality, and optionally train and serve your own model.
+
+[Go to {{ t.two.label }} :material-arrow-right:]({{ t.two.url }}){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+</div>
+
+## What changes from here
+
+!!! abstract "The next guides are written for people, not for prompts"
+    Today you worked through **AI prompts**, so that your coding agent could do the setup for you. The track guides are different: they are **step-by-step guides written for you to read and understand**. Each step explains what you are building on Databricks and why, shows where to click, and gives the code to run. There are **no AI prompts** in them.
+
+    That is deliberate. To sell an AI product to an enterprise, your team has to understand how it is built and governed, not only have an agent that built it.
+
+**You can still build with your coding agent or Genie Code.** The skills you installed today stay installed, and they cover everything in both tracks. A good way to work:
+
+1. Read the step in the guide yourself first, so you know what good looks like.
+2. Ask your agent to do it with you, in your own words. For example: *"Read this page, &lt;link to the step&gt;, and the rules in AGENTS.md. Do this step on my catalog `{{ n.catalog }}`, explain each change, and wait for my approval before you change anything."*
+3. Check the result against the guide's checklist before you move on.
+
+!!! tip "Bring today's work with you"
+    Keep using the same project folder, the same `{{ n.profile }}` profile and the same catalog `{{ n.catalog }}`. The guides practise on sample data first, then ask you to repeat each step on your own data: that is where your bronze tables come in.
+
+## Before you leave today
+
+- [ ] Your track is chosen, and your SA mentor knows which one.
+- [ ] Your project folder is committed and pushed to your own (private) git remote.
+- [ ] Your bronze pipeline ran at least twice, and the second run loaded only new files.
+- [ ] You posted any open blocker in `#project-sg-accelerator`, with the prompt and error.
+
+<div class="wb-cards" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+<p class="wb-card__eyebrow">{{ t.one.label | upper }}</p>
+
+**{{ t.one.title }}**
+
+[Start {{ t.one.label }} :material-arrow-right:]({{ t.one.url }}){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+<div class="wb-card" markdown>
+
+<p class="wb-card__eyebrow">{{ t.two.label | upper }}</p>
+
+**{{ t.two.title }}**
+
+[Start {{ t.two.label }} :material-arrow-right:]({{ t.two.url }}){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+</div>
