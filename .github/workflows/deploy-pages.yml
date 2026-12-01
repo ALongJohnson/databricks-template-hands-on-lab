@@ -5,12 +5,13 @@ name: Deploy to GitHub Pages
 #   main          -> /             (the reference lab)
 #   genie_agent   -> /genie_agent/  (Track 1: Genie Agent served as MCP)
 #   agent_bricks  -> /agent_bricks/ (Track 2: move an agent onto Databricks and govern it)
+#   day2_build    -> /day2_build/   (Day 2: AI-assisted setup and first data)
 # Each branch builds itself with its own scripts/build.sh and requirements.txt.
 # Keep this file identical on every branch listed below.
 
 on:
   push:
-    branches: [main, genie_agent, agent_bricks]
+    branches: [main, genie_agent, agent_bricks, day2_build]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TRACKS: "genie_agent agent_bricks"
+  TRACKS: "genie_agent agent_bricks day2_build"
 
 jobs:
   build:
