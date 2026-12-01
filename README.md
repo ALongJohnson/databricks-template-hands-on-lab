@@ -93,7 +93,7 @@ shows a screenshot only if the file exists, so a new workshop renders cleanly wi
 Push to `main` and GitHub Actions publishes the workshop named in the one-line `.workshop`
 file (default `workshops/wanderbricks`) to GitHub Pages.
 
-The site also hosts one lab **track per branch**. A push to `main`, `genie_agent` or `agent_bricks`
+The site also hosts one lab **track per branch**. A push to `main`, `genie_agent`, `agent_bricks` or `day2_build`
 rebuilds every branch and publishes them together:
 
 | Branch | Path | Lab |
@@ -101,6 +101,7 @@ rebuilds every branch and publishes them together:
 | `main` | `/` | Reference lab |
 | `genie_agent` | `/genie_agent/` | Track 1: Create a Genie Agent and serve it as an MCP |
 | `agent_bricks` | `/agent_bricks/` | Track 2: Move your agentic system onto Databricks and apply enterprise governance |
+| `day2_build` | `/day2_build/` | Day 2 hands-on build: AI-assisted setup and first data (prompt-driven guide lab, `kind: guide_lab`) |
 
 Each branch builds with its own `scripts/build.sh`. To add a track, add the branch to `on.push.branches`
 and `TRACKS` in `.github/workflows/deploy-pages.yml`, on every branch. Locally, `WORKSHOP=workshops/<name>`
@@ -197,7 +198,7 @@ Branch `agent_bricks`, site [/agent_bricks/eng/](https://alongjohnson.github.io/
 
 ### Day 2 hands-on build: AI-assisted setup and first data
 
-Branch `day2_build`, site [/day2_build/eng/](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/). Prompt-driven setup day that ends by routing to Track 1 or Track 2. Links go live once the `day2_build` branch is added to the Pages workflow.
+Branch `day2_build`, site [/day2_build/eng/](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/). Prompt-driven setup day that ends by routing to Track 1 or Track 2.
 
 - [Home](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/)
 - [1) Prerequisites](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/01-prerequisites/)
