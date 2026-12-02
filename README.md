@@ -198,14 +198,15 @@ Branch `agent_bricks`, site [/agent_bricks/eng/](https://alongjohnson.github.io/
 
 ### Day 2 hands-on build: AI-assisted setup and first data
 
-Branch `day2_build`, site [/day2_build/eng/](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/). Prompt-driven setup day that ends by routing to Track 1 or Track 2.
+Branch `day2_build`, site [/day2_build/eng/](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/). Prompt-driven setup (Steps 1 to 4), then a guided build of a dashboard and Genie Agent in the reference lab (Step 5), then choosing Track 1 or Track 2 at home (Step 6).
 
 - [Home](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/)
 - [1) Prerequisites](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/01-prerequisites/)
 - [2) Set Up Your Dev Environment](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/02-dev-environment/)
 - [3) Install Databricks Skills](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/03-skills/)
 - [4) Ingest Your First Data](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/04-ingest/)
-- [5) Choose Your Track](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/05-choose-track/)
+- [5) Guided Build: Dashboard and Genie Agent](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/05-guided-build/)
+- [6) At Home: Choose Your Track](https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/06-choose-track/)
 
 ## Credits
 
