@@ -151,3 +151,6 @@
 /* Hero whose illustration has no floor band: one flat background */
 .md-typeset .wb-hero--plain { background: var(--wb-oat); align-items: center; }
 .md-typeset .wb-hero--plain .wb-hero__art { padding: 1.2rem 1.2rem 1.2rem 0; }
+
+/* Space between side-by-side buttons in a ready panel */
+.md-typeset .wb-ready .md-button + .md-button { margin-left: 0.6rem; }

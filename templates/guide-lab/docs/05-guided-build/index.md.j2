@@ -1,0 +1,117 @@
+---
+hide:
+  - toc
+---
+
+# Step 5: Guided Build: Dashboard and Genie Agent
+
+<div class="wb-meta" markdown>
+
+- :material-clock-outline: About 3 hours
+- :material-account-group-outline: In the room, with your SA mentor
+- :material-book-open-variant: A guided lab: no AI prompts
+
+</div>
+
+Your workspace is configured, your agent knows Databricks, and your own data lands in governed bronze tables. Now see how a complete data and AI build fits together on Databricks. The **guided build** takes you from raw data to an **AI/BI dashboard** and a **Genie Agent** that business users can question in plain English, one step at a time.
+
+<div class="wb-ready" markdown>
+
+**Guided build: Wanderbricks Hands-on Lab.** Five steps from a Lakeflow pipeline to a dashboard, governed metrics and a Genie Agent, on sample data that is already in your workspace.
+
+[Open the guided build :material-arrow-right:]({{ links.reference_lab }}){ .md-button .md-button--primary }
+[Check its prerequisites]({{ links.reference_prereqs }}){ .md-button }
+
+</div>
+
+## This guide is written for people, not for prompts
+
+!!! abstract "What changes from here"
+    Steps 1 to 4 were **AI prompts**, so that your coding agent could do the setup for you. The guided build is different: it is a **step-by-step guide written for you to read and understand**. Each step explains what you are building on Databricks and why, shows where to click, and gives the code to run. There are **no AI prompts** in it.
+
+    That is deliberate. To sell an AI product to an enterprise, your team has to understand how it is built and governed, not only have an agent that built it.
+
+**You can still build with your coding agent or Genie Code.** The skills you installed in Step 3 cover every part of the guided build, and the lab itself shows where Genie Code can do a step for you (for example, building the whole dashboard from one request). A good way to work:
+
+1. Read the step yourself first, so you know what good looks like.
+2. If you want, ask your agent or Genie Code to do it with you, in your own words. For example: *"Read this page, &lt;link to the step&gt;. Do this step with me, explain each change, and wait for my approval before you change anything."*
+3. Check the result against the step's checklist before you move on.
+
+## What you will build
+
+<div class="wb-journey" markdown>
+
+{% set steps = [
+  ("01-lakeflow-pipeline/", "Build a Lakeflow Pipeline", "Take booking, customer and review data from bronze to silver and gold, with data quality checks.", "The streaming tables you met in Step 4, carried through to clean, joined tables.", ["Lakeflow Pipelines", "Expectations"], "30 min"),
+  ("02-aibi-dashboard/", "Build an AI/BI Dashboard", "Build a Customer 360 dashboard: configure the widgets yourself, or let Genie Code build it from one request.", "A dashboard your customers' business users would recognise.", ["AI/BI Dashboards", "Genie Code"], "35 min"),
+  ("03-uc-semantics/", "Build Unity Catalog Semantics", "Define business metrics once with Metric Views, and group them in a Domain.", "One governed definition of revenue, bookings and ratings, shared by dashboards and agents.", ["Metric Views", "Domains"], "25 min"),
+  ("04-genie-agent/", "Build and Improve a Genie Agent", "Create a Genie Agent on your metrics, then improve its accuracy with monitoring, benchmarks and business feedback.", "A natural-language analytics agent you can measure and trust.", ["Genie Agent", "Benchmarks"], "50 min"),
+  ("05-genie-one/", "Ask with Genie One", "Ask business questions across the workspace in plain English.", "What your end users will experience.", ["Genie One"], "15 min"),
+] %}
+{% for href, title, task, desc, tags, time in steps %}
+<div class="wb-step" markdown>
+
+<div class="wb-step__num">{{ loop.index }}</div>
+
+<div class="wb-step__main" markdown>
+
+[{{ title }}]({{ links.reference_lab }}{{ href }})
+{ .wb-step__title }
+
+{{ task }}
+{ .wb-step__task }
+
+{{ desc }}
+{ .wb-step__desc }
+
+<p class="wb-step__tags">{% for tg in tags %}<span>{{ tg }}</span>{% endfor %}</p>
+
+</div>
+
+<div class="wb-step__who" markdown>
+
+![AI engineer](../assets/images/personas/ai-engineer.svg)
+<span>You<small>Founding engineer</small></span>
+
+<p class="wb-step__time">About {{ time }}</p>
+
+</div>
+
+</div>
+{% endfor %}
+
+</div>
+
+## Before you start
+
+- **Sample data, separate catalog.** The guided build uses `samples.wanderbricks`, the sample dataset in every Databricks workspace, and asks you to create its own catalog for the lab. Keep it separate from `{{ n.catalog }}`, so your own data stays clean.
+- **Permissions and previews.** Work through the lab's [prerequisites]({{ links.reference_prereqs }}) first: catalog creation, SQL warehouse use, governed tags and domains, and two preview features. As a workspace admin you have most of these already.
+- **Then apply it to your data.** Every step you practise here is the pattern for your own product: your bronze tables from Step 4 become silver and gold, then a dashboard and a Genie Agent for your customers. Your SA mentor helps you plan that in Week 1.
+
+## Checklist
+
+- [ ] You opened the guided build and finished its prerequisites.
+- [ ] You built the pipeline, the dashboard and the Genie Agent, and asked Genie One a question.
+- [ ] You posted any open blocker in `#project-sg-accelerator`, with what you tried and the error.
+
+<div class="wb-cards" markdown>
+
+<div class="wb-card wb-card--lava" markdown>
+
+**Now: the guided build.**
+
+[Open the guided build :material-arrow-right:]({{ links.reference_lab }}){ .md-button .md-button--primary }
+{ .wb-card__cta }
+
+</div>
+
+<div class="wb-card" markdown>
+
+**After the workshop, at home:** choose your track for the rest of the programme.
+
+[Step 6: Choose your track :material-arrow-right:](../06-choose-track/index.md){ .md-button }
+{ .wb-card__cta }
+
+</div>
+
+</div>

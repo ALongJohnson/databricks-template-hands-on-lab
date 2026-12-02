@@ -23,7 +23,7 @@ hide:
 
 <div class="wb-hero__facts" markdown>
 
-- :material-stairs: 4 steps, then pick a track
+- :material-stairs: 5 steps today, 1 at home
 - :material-robot-outline: Any agent, or Genie Code
 - :material-database-arrow-down: Your own data, from your bucket
 - :material-clock-outline: {{ s.lab.duration }}
@@ -47,7 +47,8 @@ On Day 1 you locked one hero use case. Today you set up the foundation you will 
 - a coding agent (Claude Code, Codex, Windsurf, Cursor or similar) that can sign in to your Databricks workspace and knows how Databricks works, **or** Genie Code inside your workspace with the same knowledge;
 - a Unity Catalog catalog and schemas for your startup, connected securely to your own cloud storage;
 - your first **bronze** tables, loaded incrementally by an Auto Loader pipeline that you can re-run every time new files arrive;
-- a clear choice of Track 1 or Track 2 for the rest of the programme.
+- a dashboard and a Genie Agent, built step by step in the guided build;
+- after the workshop, at home: a clear choice of Track 1 or Track 2 for the rest of the programme.
 
 You do not type much code today. You **direct** an AI agent with precise prompts, read what it plans, approve it, and check the result. That is the way of working we want you to keep for the next six weeks.
 
@@ -60,7 +61,8 @@ You do not type much code today. You **direct** an AI agent with precise prompts
   ("02-dev-environment/index.md", "Set Up Your Dev Environment", "Use the official DevHub prompt to install the Databricks CLI and sign in to your workspace.", "Your agent can act in Databricks as you, with OAuth and no tokens in files.", ["Databricks CLI", "OAuth", "DevHub"], "20 min"),
   ("03-skills/index.md", "Install Databricks Skills", "Install the Databricks agent skills from the AI Dev Kit into your coding agent, into Genie Code, or both.", "Your agent writes Databricks code the way Databricks engineers would.", ["AI Dev Kit", "Agent skills", "Genie Code"], "20 min"),
   ("04-ingest/index.md", "Ingest Your First Data", "Create your catalog, connect S3, GCS or ADLS through Unity Catalog, and build an Auto Loader pipeline into bronze tables.", "Governed, incremental ingestion of your own data, defined as code.", ["Unity Catalog", "Auto Loader", "Lakeflow Pipelines"], "75 min"),
-  ("05-choose-track/index.md", "Choose Your Track", "Pick Track 1 or Track 2 for the rest of the programme.", "A guided build for your hero use case.", ["Track 1", "Track 2"], "5 min"),
+  ("05-guided-build/index.md", "Guided Build: Dashboard and Genie Agent", "Follow the guided lab from a Lakeflow pipeline to an AI/BI dashboard, governed metrics and a Genie Agent.", "How a full data and AI build fits together, written for people: no AI prompts.", ["AI/BI Dashboards", "Metric Views", "Genie Agent"], "3 hours"),
+  ("06-choose-track/index.md", "At Home: Choose Your Track", "After the workshop, read both tracks and pick Track 1 or Track 2 for the rest of the programme.", "A guided path for your hero use case, starting in Week 1.", ["Track 1", "Track 2", "At home"], "30 min"),
 ] %}
 {% for href, title, task, desc, tags, time in steps %}
 <div class="wb-step" markdown>

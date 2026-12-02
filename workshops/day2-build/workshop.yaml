@@ -9,7 +9,7 @@ lab:
   programme: "Databricks Singapore AI Accelerator"
   site_url: "https://alongjohnson.github.io/databricks-template-hands-on-lab/day2_build/eng/"
   repo_url: "https://github.com/ALongJohnson/databricks-template-hands-on-lab"
-  duration: "About 2.5 hours"
+  duration: "About 2.5 hours, plus the guided build"
 
 # Placeholder names used in every prompt. Attendees replace <startup> with their own short name.
 naming:
@@ -34,6 +34,8 @@ tracks:
     url: "https://alongjohnson.github.io/databricks-template-hands-on-lab/agent_bricks/eng/"
 
 links:
+  reference_lab: "https://alongjohnson.github.io/databricks-template-hands-on-lab/eng/"
+  reference_prereqs: "https://alongjohnson.github.io/databricks-template-hands-on-lab/eng/00-introduction/prerequisites/"
   devhub_recipe: "https://developers.databricks.com/templates/set-up-your-local-dev-environment"
   devhub_recipe_md: "https://developers.databricks.com/templates/set-up-your-local-dev-environment.md"
   devhub_index: "https://developers.databricks.com/llms.txt"
@@ -61,4 +63,5 @@ nav:
   - "2) Set Up Your Dev Environment": 02-dev-environment/index.md
   - "3) Install Databricks Skills": 03-skills/index.md
   - "4) Ingest Your First Data": 04-ingest/index.md
-  - "5) Choose Your Track": 05-choose-track/index.md
+  - "5) Guided Build: Dashboard and Genie Agent": 05-guided-build/index.md
+  - "6) At Home: Choose Your Track": 06-choose-track/index.md
